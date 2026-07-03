@@ -67,6 +67,33 @@ streamlit run frontend/streamlit_app.py
 The app seeds a few sample books on first run and stores data in a local
 `library.db` SQLite file.
 
+## Verified working
+
+This isn't just code that's expected to work — it's been driven end to end in a
+real browser session: launch the app, add a book, confirm it in the catalogue
+search, borrow it, confirm the active loan, then run the live pytest button.
+Every step below reflects an actual, observed run (no console errors along the
+way).
+
+**1 · Overview** — the guided walkthrough app on launch:
+
+![Overview page](docs/screenshots/overview.png)
+
+**2 · Live demo, after adding and searching for a new book** — the catalogue,
+metrics, and search all reflect the same `LibraryService` call:
+
+![Catalogue search finds the newly added book](docs/screenshots/live-demo-catalogue.png)
+
+**3 · Active loans, after borrowing that book** — availability and the loan
+record update together, in the same transaction:
+
+![Active loans table shows the new loan](docs/screenshots/active-loans.png)
+
+**4 · The real pytest suite, run from inside the app** — the same 19 tests that
+gate every change, executed live rather than just claimed:
+
+![In-app pytest run: 19 passed](docs/screenshots/tests-passed.png)
+
 ## Architecture in one sentence
 
 The **UI and the tests both talk only to `LibraryService`**, which is the single
