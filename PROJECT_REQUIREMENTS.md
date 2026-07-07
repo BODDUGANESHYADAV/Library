@@ -29,6 +29,8 @@ validation — is the focus rather than feature breadth.
    count by one and closes the loan.
 5. As a librarian, I can **see availability** — per title and in aggregate — and a
    list of every copy currently on loan.
+6. As a librarian, I can **delete a book** from the catalogue once every copy has
+   been returned, so retired or erroneous entries don't clutter the system.
 
 ## 4. Business rules
 
@@ -40,6 +42,10 @@ validation — is the focus rather than feature breadth.
   that book.
 - All text inputs are trimmed; empty title, author, ISBN, or borrower is rejected.
 - `total_copies` must be at least 1.
+- A book can be deleted only when `total_copies == available_copies` (no copy
+  currently on loan). Deleting a book also deletes its historical loan records,
+  in the same transaction, since nothing should reference a catalogue entry that
+  no longer exists.
 
 ## 5. Service API (the contract the UI and tests depend on)
 
@@ -54,6 +60,7 @@ detail.
 | `get_book(book_id)` | int | `Book` | `BookNotFoundError` |
 | `borrow_book(book_id, borrower)` | int + string | `Loan` | `BookNotFoundError`, `BookUnavailableError`, `ValidationError` |
 | `return_book(book_id, borrower=None)` | int + string | `Loan` | `BookNotFoundError`, `LibraryError` |
+| `delete_book(book_id)` | int | `Book` (the deleted book's data) | `BookNotFoundError`, `BookHasActiveLoansError` |
 | `active_loans()` | — | `list[Loan]` | — |
 | `availability_summary()` | — | `dict` | — |
 
@@ -77,6 +84,11 @@ Each criterion maps to a test in `tests/test_library_service.py`.
   active loan raises an error.
 - **AC-9** `active_loans()` and `availability_summary()` accurately reflect state
   after a sequence of borrows and returns.
+- **AC-10** Deleting a book with no active loans removes the book and all of its
+  (closed) loan history in one atomic operation.
+- **AC-11** Deleting a book with any copy currently on loan raises
+  `BookHasActiveLoansError` naming how many copies are out, and leaves the book
+  record unchanged; deleting a non-existent book raises `BookNotFoundError`.
 
 ## 7. Out of scope (intentionally)
 

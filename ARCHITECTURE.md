@@ -85,6 +85,11 @@ Availability is derived by keeping `available_copies` in sync on every
 borrow/return, and cross-checked by `availability_summary()` aggregating the
 `books` table.
 
+`loans.book_id` is a foreign key to `books.id` with no `ON DELETE` clause, and
+`PRAGMA foreign_keys = ON` is set on every connection — so `delete_book` must
+delete a book's `loans` rows *before* its `books` row, in the same transaction,
+or SQLite rejects the delete with a foreign-key-constraint error.
+
 ## 5. AI-assisted workflow (how the code was produced)
 
 Each layer was built as one reviewed increment, following the loop:
@@ -107,8 +112,9 @@ Validation is layered so failures surface early and specifically:
 1. **Input validation** in `LibraryService` (types, emptiness, ranges) → raises
    `ValidationError`.
 2. **State validation** in `LibraryService` (does the book exist? is a copy
-   available? is there an active loan?) → raises `BookNotFoundError`,
-   `BookUnavailableError`, or `LibraryError`.
+   available? is there an active loan? are all copies back on the shelf, for
+   deletion?) → raises `BookNotFoundError`, `BookUnavailableError`,
+   `BookHasActiveLoansError`, or `LibraryError`.
 3. **Schema constraints** in SQLite (unique ISBN, foreign keys) as the last line
    of defence.
 4. **Test validation** in `tests/` asserting every acceptance criterion, run as

@@ -44,12 +44,12 @@ accepted.
 
 **Job:** Turn acceptance criteria into passing tests.
 
-- **Input:** the acceptance criteria (AC-1…AC-9) and the service interface.
+- **Input:** the acceptance criteria (AC-1…AC-11) and the service interface.
 - **Output:** pytest tests covering happy paths and every error path, using the
   in-memory-database fixture.
 - **Guardrails:** no acceptance criterion left without a test; tests must actually
   run green (`pytest -q`).
-- **In this project:** produced `tests/test_library_service.py` (19 tests).
+- **In this project:** produced `tests/test_library_service.py` (25 tests).
 
 ## 4. Security Agent
 

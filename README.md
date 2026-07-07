@@ -4,9 +4,10 @@ A small, deliberately simple project whose real purpose is not the software
 itself but the **process** used to build it: a controlled, repeatable,
 high-quality way for software engineers to use AI coding tools.
 
-The application is a Library Management System with five core features — add a
-book, search books, borrow a book, return a book, and track availability — backed
-by SQLite, covered by unit tests, and driven by a Streamlit front end.
+The application is a Library Management System with six core features — add a
+book, search books, borrow a book, return a book, delete a book, and track
+availability — backed by SQLite, covered by unit tests, and driven by a
+Streamlit front end.
 
 ## Why this project exists
 
@@ -89,8 +90,10 @@ record update together, in the same transaction:
 
 ![Active loans table shows the new loan](docs/screenshots/active-loans.png)
 
-**4 · The real pytest suite, run from inside the app** — the same 19 tests that
-gate every change, executed live rather than just claimed:
+**4 · The real pytest suite, run from inside the app** — the same tests that
+gate every change, executed live rather than just claimed (19 passed at the
+time of this screenshot; the suite has grown since — run `pytest -q` for the
+current count):
 
 ![In-app pytest run: 19 passed](docs/screenshots/tests-passed.png)
 

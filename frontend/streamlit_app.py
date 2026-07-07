@@ -116,7 +116,7 @@ with tab_borrow:
         book_id = labels[choice]
         borrower = st.text_input("Borrower name", key="borrower_name")
 
-        col_b, col_r = st.columns(2)
+        col_b, col_r, col_d = st.columns(3)
         with col_b:
             if st.button("Borrow", use_container_width=True):
                 try:
@@ -130,6 +130,16 @@ with tab_borrow:
                 try:
                     svc.return_book(book_id, borrower or None)
                     st.success("Returned.")
+                    st.rerun()
+                except LibraryError as exc:
+                    st.error(str(exc))
+        with col_d:
+            st.caption("Deleting removes the book and its loan history permanently.")
+            confirmed = st.checkbox("Confirm delete", key=f"confirm_delete_{book_id}")
+            if st.button("Delete", use_container_width=True, disabled=not confirmed):
+                try:
+                    deleted = svc.delete_book(book_id)
+                    st.success(f"Deleted '{deleted.title}'.")
                     st.rerun()
                 except LibraryError as exc:
                     st.error(str(exc))

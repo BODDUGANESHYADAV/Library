@@ -27,10 +27,10 @@ A change merges only when gates 1–7 are satisfied.
 - Tests attach to `LibraryService` — the same entry point the UI uses — so green
   tests reflect real application behaviour.
 - Coverage rule: **no acceptance criterion without a test.** The mapping is listed
-  in `PROJECT_REQUIREMENTS.md` (AC-1 … AC-9).
+  in `PROJECT_REQUIREMENTS.md` (AC-1 … AC-11).
 
-Current status: **19 tests, all passing**, covering add, search, borrow, return,
-availability, and every error path.
+Current status: **25 tests, all passing**, covering add, search, borrow, return,
+delete, availability, and every error path.
 
 ## 3. Code review checklist
 
@@ -53,8 +53,9 @@ Reviewer confirms each item for every change (human- or AI-authored):
 - **Input validation:** the service trims and validates every user-supplied
   value before use.
 - **Least surprise on errors:** the service raises typed errors
-  (`ValidationError`, `BookNotFoundError`, `BookUnavailableError`); the UI catches
-  `LibraryError` and shows a message instead of leaking a stack trace.
+  (`ValidationError`, `BookNotFoundError`, `BookUnavailableError`,
+  `BookHasActiveLoansError`); the UI catches `LibraryError` and shows a message
+  instead of leaking a stack trace.
 - **Data integrity:** SQLite enforces `UNIQUE(isbn)` and foreign keys as a final
   guard even if a rule is missed in code.
 - **Secrets:** none in this project; the pattern is that configuration and secrets

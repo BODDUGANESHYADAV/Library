@@ -83,7 +83,7 @@ service** — never to SQL directly.
 
 **Q9. Why put all the business rules in one service class?**
 So there's a single source of truth for behaviour, and so the tests exercise
-exactly the same code path the UI uses. When 19 tests pass against
+exactly the same code path the UI uses. When 25 tests pass against
 `LibraryService`, that's real confidence in the running app, not a parallel
 implementation that might drift.
 
@@ -109,8 +109,8 @@ That's an explicit business rule with a test for it.
 ## D. Testing and quality
 
 **Q13. How is it tested?**
-Nineteen pytest unit tests, all passing, one group per acceptance criterion
-(AC-1…AC-9). Each test gets a fresh in-memory database via a fixture, so tests are
+Twenty-five pytest unit tests, all passing, one group per acceptance criterion
+(AC-1…AC-11). Each test gets a fresh in-memory database via a fixture, so tests are
 isolated and the whole suite runs in well under a second. Coverage rule: **no
 acceptance criterion without a test**, and every error path is tested, not just
 the happy path.

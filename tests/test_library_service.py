@@ -7,6 +7,7 @@ add, search, borrow, return, availability tracking, plus the error paths.
 import pytest
 
 from backend.service import (
+    BookHasActiveLoansError,
     BookNotFoundError,
     BookUnavailableError,
     ValidationError,
@@ -124,6 +125,53 @@ def test_return_with_no_active_loan_raises(service):
     book = service.add_book("Dune", "Herbert", "i1")
     with pytest.raises(Exception):
         service.return_book(book.id)
+
+
+# ------------------------------------------------------------- delete ---- #
+def test_delete_book_removes_fully_available_book(service):
+    book = service.add_book("Dune", "Herbert", "i1", total_copies=2)
+    deleted = service.delete_book(book.id)
+    assert deleted.id == book.id
+    with pytest.raises(BookNotFoundError):
+        service.get_book(book.id)
+    assert service.list_books() == []
+
+
+def test_delete_book_removes_closed_loan_history(service):
+    book = service.add_book("Dune", "Herbert", "i1", total_copies=1)
+    service.borrow_book(book.id, "alice")
+    service.return_book(book.id, "alice")  # closed loan row remains, available == total again
+    service.delete_book(book.id)  # must not raise despite the closed loan row referencing it
+    with pytest.raises(BookNotFoundError):
+        service.get_book(book.id)
+
+
+def test_delete_missing_book_raises_not_found(service):
+    with pytest.raises(BookNotFoundError):
+        service.delete_book(999)
+
+
+@pytest.mark.parametrize("total_copies,borrow_count", [(2, 1), (1, 1)])
+def test_delete_book_blocked_by_active_loans(service, total_copies, borrow_count):
+    book = service.add_book("Dune", "Herbert", "i1", total_copies=total_copies)
+    for i in range(borrow_count):
+        service.borrow_book(book.id, f"borrower{i}")
+
+    with pytest.raises(BookHasActiveLoansError) as exc_info:
+        service.delete_book(book.id)
+    assert f"{borrow_count} of {total_copies}" in str(exc_info.value)
+
+
+def test_delete_book_failed_attempt_leaves_book_unchanged(service):
+    book = service.add_book("Dune", "Herbert", "i1", total_copies=2)
+    service.borrow_book(book.id, "alice")
+    before = service.get_book(book.id)
+
+    with pytest.raises(BookHasActiveLoansError):
+        service.delete_book(book.id)
+
+    after = service.get_book(book.id)
+    assert after == before
 
 
 # ------------------------------------------------------- availability ---- #

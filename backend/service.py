@@ -1,10 +1,11 @@
 """Business logic for the library system.
 
-This is the single place where the five core use cases live:
+This is the single place where the six core use cases live:
     - add_book
     - search_books
     - borrow_book
     - return_book
+    - delete_book
     - availability tracking (get_book / list_books / active_loans)
 
 Every method validates its inputs and raises a specific, typed error on failure.
@@ -31,6 +32,10 @@ class BookNotFoundError(LibraryError):
 
 class BookUnavailableError(LibraryError):
     """Raised when trying to borrow a book with no available copies."""
+
+
+class BookHasActiveLoansError(LibraryError):
+    """Raised when trying to delete a book that still has copies on loan."""
 
 
 class ValidationError(LibraryError):
@@ -177,6 +182,30 @@ class LibraryService:
         )
         self.db.conn.commit()
         return self._get_loan(row["id"])
+
+    def delete_book(self, book_id: int) -> Book:
+        """Delete a book, but only once every copy is back on the shelf.
+
+        Deleting also deletes the book's (closed) loan history, in the same
+        transaction, since nothing should reference a catalogue entry that no
+        longer exists.
+        """
+        book = self.get_book(book_id)  # raises BookNotFoundError
+        on_loan = book.total_copies - book.available_copies
+        if on_loan > 0:
+            raise BookHasActiveLoansError(
+                f"Cannot delete '{book.title}': {on_loan} of {book.total_copies} "
+                f"copies are still on loan."
+            )
+
+        try:
+            self.db.conn.execute("DELETE FROM loans WHERE book_id = ?", (book_id,))
+            self.db.conn.execute("DELETE FROM books WHERE id = ?", (book_id,))
+            self.db.conn.commit()
+        except Exception:
+            self.db.conn.rollback()
+            raise
+        return book
 
     # ------------------------------------------------------------------ #
     # Availability tracking

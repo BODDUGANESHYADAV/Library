@@ -111,7 +111,7 @@ if page.startswith("1"):
     )
 
     c1, c2, c3 = st.columns(3)
-    c1.metric("Unit tests", "19", "all passing")
+    c1.metric("Unit tests", "25", "all passing")
     c2.metric("Layers", "4", "UI · service · db · models")
     c3.metric("Workflow gates", "7", "req → docs")
 
@@ -151,7 +151,7 @@ elif page.startswith("2"):
     st.divider()
     steps = [
         ("Use Case", "One small, real problem: manage a library's catalogue and lending."),
-        ("Requirements", "User stories, the service API, and acceptance criteria AC-1…AC-9."),
+        ("Requirements", "User stories, the service API, and acceptance criteria AC-1…AC-11."),
         ("Architecture", "Four one-way layers; UI and tests depend only on the service."),
         ("AI Prompt", "A scoped prompt for one module — never 'build the whole app'."),
         ("Generate One Module", "AI drafts a single module with validation and typed errors."),
@@ -230,7 +230,7 @@ elif page.startswith("3"):
             choice = st.selectbox("Book", list(labels.keys()))
             book_id = labels[choice]
             borrower = st.text_input("Borrower name", key="borrower_name")
-            col_b, col_r = st.columns(2)
+            col_b, col_r, col_d = st.columns(3)
             with col_b:
                 if st.button("Borrow", use_container_width=True):
                     try:
@@ -244,6 +244,16 @@ elif page.startswith("3"):
                     try:
                         svc.return_book(book_id, borrower or None)
                         st.success("Returned.")
+                        st.rerun()
+                    except LibraryError as exc:
+                        st.error(str(exc))
+            with col_d:
+                st.caption("Deleting removes the book and its loan history permanently.")
+                confirmed = st.checkbox("Confirm delete", key=f"confirm_delete_{book_id}")
+                if st.button("Delete", use_container_width=True, disabled=not confirmed):
+                    try:
+                        deleted = svc.delete_book(book_id)
+                        st.success(f"Deleted '{deleted.title}'.")
                         st.rerun()
                     except LibraryError as exc:
                         st.error(str(exc))
@@ -280,7 +290,7 @@ elif page.startswith("4"):
         "This runs the **real** pytest suite against `LibraryService` in a fresh "
         "in-memory database — the same tests that gate every change."
     )
-    st.caption("Coverage maps 1:1 to acceptance criteria AC-1…AC-9 in PROJECT_REQUIREMENTS.md.")
+    st.caption("Coverage maps 1:1 to acceptance criteria AC-1…AC-11 in PROJECT_REQUIREMENTS.md.")
 
     if st.button("▶ Run pytest now", type="primary"):
         with st.spinner("Running tests…"):

@@ -112,6 +112,41 @@ range.
 
 ---
 
+## Step 8 — Delete book feature
+
+> "Feature: Delete Book. A book can only be deleted when `total_copies ==
+> available_copies` — if any copy is on loan, the operation must fail with a
+> clear error explaining why, and it must be transactional. Before writing any
+> code: read README.md, PROJECT_REQUIREMENTS.md, ARCHITECTURE.md,
+> AI_CODING_GUIDELINES.md, and HARNESS_ENGINEERING.md, then analyze which
+> backend and frontend files need to change, whether the database schema or
+> service API need updates, and which existing tests are affected. Produce a
+> complete implementation plan — files to modify, new error handling,
+> validation logic, and test cases to add — and wait for approval before
+> generating code."
+
+*Review focus:* the plan itself was the deliverable of this step. It surfaced a
+real hazard before any code existed — `loans.book_id`'s foreign key has no
+`ON DELETE` clause, so a raw delete would fail against any book with loan
+history, even fully-returned loans — and forced an explicit decision (delete
+the loan history in the same transaction as the book) instead of discovering
+the bug after the fact.
+
+*Then, once the plan was approved, as a single follow-up:*
+
+> "Implement the approved plan: the `BookHasActiveLoansError` error and
+> `delete_book` method in `service.py`, the confirmation-gated Delete button in
+> both Streamlit UIs, the five new pytest tests, and every documentation
+> count/AC-number this feature touches."
+
+*Review focus:* the transactional `try/except: rollback(); raise` around the
+two `DELETE` statements; the per-book-id session-state key so a ticked
+confirmation checkbox never carries over to a different book; and that every
+doc claiming "19 tests" or "AC-1…AC-9" was actually found and updated, not just
+the obvious ones.
+
+---
+
 ## Prompting lessons captured
 
 - **One module per prompt** keeps review tractable.
@@ -120,3 +155,6 @@ range.
 - **Write tests immediately after each module**, not at the end.
 - **Feed the interface, not the whole repo** — enough context to be correct, not
   so much that the model drifts.
+- **Plan before generating anything that touches a shared resource** (schema,
+  foreign keys, cross-cutting state) — the delete-book plan caught a real
+  foreign-key hazard before a single line of code was written.
